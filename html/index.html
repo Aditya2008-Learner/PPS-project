@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Console Maze Escape – Zero Reload</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/animations.css">
+</head>
+<body>
+  <div class="app">
+    <header class="site-header">
+      <h1>Console Maze Escape</h1>
+      <p>Direct Keyboard &bull; Live Stream Canvas &bull; Zero JS &bull; Zero Reload</p>
+    </header>
+    <div class="viewport">
+      <img class="maze-canvas" src="/stream" width="560" height="620" alt="Dungeon Stream">
+    </div>
+    <div class="hud-bar">
+      <form method="get" action="/action">
+        <button class="btn" type="submit" name="action" value="newgame">New Game</button>
+      </form>
+      <form method="get" action="/action">
+        <input type="hidden" name="action" value="size">
+        <button class="btn btn-size" type="submit" name="size" value="small">Small 15x15</button>
+      </form>
+      <form method="get" action="/action">
+        <input type="hidden" name="action" value="size">
+        <button class="btn btn-size active" type="submit" name="size" value="medium">Medium 21x21</button>
+      </form>
+      <form method="get" action="/action">
+        <input type="hidden" name="action" value="size">
+        <button class="btn btn-size" type="submit" name="size" value="large">Large 31x31</button>
+      </form>
+      <form method="get" action="/action">
+        <button class="btn btn-danger" type="submit" name="action" value="restart">Restart [R]</button>
+      </form>
+      <form method="get" action="/action">
+        <button class="btn" type="submit" name="action" value="pause">Pause [P]</button>
+      </form>
+    </div>
+    <div style="margin-top: 20px;">
+      <div class="legend">
+        <span class="swatch wall"></span><span>Wall (#)</span>
+        <span class="swatch hero"></span><span>Hero (@)</span>
+        <span class="swatch coin"></span><span>Coin ($)</span>
+        <span class="swatch key"></span><span>Key (K)</span>
+        <span class="swatch door"></span><span>Door (D)</span>
+        <span class="swatch trap"></span><span>Trap (X)</span>
+        <span class="swatch exit"></span><span>Exit (E)</span>
+      </div>
+      <p class="hint" style="text-align: center; margin-top: 10px;">
+        WASD / Arrows to move &bull; N: New Procedural Maze &bull; 1/2/3: Size (15x15 / 21x21 / 31x31) &bull; P: Pause &bull; R: Reset Current
+      </p>
+    </div>
+  </div>
+</body>
+</html>

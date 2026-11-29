@@ -1,0 +1,329 @@
+@keyframes coinGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 2px #ffd700) drop-shadow(0 0 6px #ffae00);
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    filter: drop-shadow(0 0 8px #ffd700) drop-shadow(0 0 16px #ff8800);
+    transform: scale(1.08) translateY(-2px);
+  }
+}
+
+@keyframes coinShine {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes trapPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 2px #ff2a2a);
+    box-shadow: 0 0 4px rgba(255, 42, 42, 0.4), inset 0 0 4px rgba(255, 42, 42, 0.3);
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 10px #ff0055);
+    box-shadow: 0 0 14px rgba(255, 0, 85, 0.8), inset 0 0 8px rgba(255, 0, 85, 0.6);
+    transform: scale(1.04);
+  }
+}
+
+@keyframes trapWarning {
+  0%, 100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes portalSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+    filter: hue-rotate(0deg) drop-shadow(0 0 8px #00ffff);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.06);
+    filter: hue-rotate(180deg) drop-shadow(0 0 16px #a855f7);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    filter: hue-rotate(360deg) drop-shadow(0 0 8px #00ffff);
+  }
+}
+
+@keyframes portalVortex {
+  0% {
+    transform: scale(0.9) rotate(0deg);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.1) rotate(-180deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9) rotate(-360deg);
+    opacity: 0.6;
+  }
+}
+
+@keyframes playerBreathe {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
+  }
+}
+
+@keyframes playerMoveBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes victoryGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px #10b981, 0 0 20px #059669;
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 25px #34d399, 0 0 45px #10b981, 0 0 60px #059669;
+    filter: brightness(1.2);
+  }
+}
+
+@keyframes victoryConfetti {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(200px) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+@keyframes buttonShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes floatUpDown {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes cellReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes scorePop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.coin,
+.item-coin,
+.cell-coin {
+  animation: coinGlow 1.8s ease-in-out infinite;
+  display: inline-block;
+  will-change: transform, filter;
+}
+
+.trap,
+.item-trap,
+.cell-trap {
+  animation: trapPulse 1.4s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+
+.trap.active,
+.trap-danger {
+  animation: trapWarning 0.5s ease-in-out infinite, trapPulse 0.8s ease-in-out infinite;
+}
+
+.portal,
+.item-portal,
+.cell-portal,
+.exit {
+  animation: portalSpin 4s linear infinite;
+  transform-origin: center center;
+  will-change: transform, filter;
+}
+
+.portal::before,
+.item-portal::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: portalVortex 3s ease-in-out infinite;
+}
+
+.player,
+.maze-player,
+.cell-player {
+  animation: playerBreathe 2s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+
+.player.moving {
+  animation: playerMoveBob 0.3s ease-in-out infinite;
+}
+
+.victory,
+.game-won,
+.cell-goal.reached,
+.victory-modal {
+  animation: victoryGlow 1.6s ease-in-out infinite;
+}
+
+.floating {
+  animation: floatUpDown 2.5s ease-in-out infinite;
+}
+
+.cell-revealed {
+  animation: cellReveal 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.score-updated {
+  animation: scorePop 0.35s ease-out;
+}
+
+.btn,
+.game-btn,
+button {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn:hover,
+.game-btn:hover,
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25), 0 0 12px rgba(56, 189, 248, 0.5);
+  filter: brightness(1.1);
+}
+
+.btn:active,
+.game-btn:active,
+button:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  filter: brightness(0.95);
+}
+
+.btn-shine::after,
+.game-btn-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.btn-shine:hover::after,
+.game-btn-shine:hover::after {
+  animation: buttonShimmer 0.75s ease forwards;
+}
+
+@keyframes gothicFlicker {
+  0%, 100% {
+    text-shadow:
+      0 0 10px rgba(245, 196, 81, 0.5),
+      0 0 25px rgba(245, 196, 81, 0.35),
+      0 0 40px rgba(0, 210, 211, 0.25),
+      0 2px 4px #000;
+  }
+  50% {
+    text-shadow:
+      0 0 14px rgba(245, 196, 81, 0.7),
+      0 0 35px rgba(245, 196, 81, 0.5),
+      0 0 55px rgba(0, 210, 211, 0.4),
+      0 2px 4px #000;
+  }
+}
+
+@keyframes dungeonGlowPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px #111620,
+      0 0 0 4px #202836,
+      0 0 0 6px #0d121a,
+      0 20px 50px rgba(0, 0, 0, 0.85),
+      0 0 28px rgba(0, 210, 211, 0.18);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px #111620,
+      0 0 0 4px #293447,
+      0 0 0 6px #0d121a,
+      0 22px 55px rgba(0, 0, 0, 0.9),
+      0 0 42px rgba(0, 210, 211, 0.32);
+  }
+}
+
+@keyframes badgePulse {
+  0%, 100% {
+    box-shadow: 0 0 4px rgba(74, 222, 128, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+  }
+}
+
+.level-badge {
+  animation: badgePulse 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

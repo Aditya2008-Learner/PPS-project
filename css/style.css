@@ -1,0 +1,422 @@
+/* Console Maze Escape – Deluxe Dark Fantasy Dungeon */
+:root {
+  --bg: #07090d;
+  --panel: #0f131a;
+  --panel-border: #222b38;
+  --wall: #1a1e24;
+  --floor: #0e1217;
+  --text: #e6ebf2;
+  --text-muted: #8491a3;
+  --gold: #f5c451;
+  --gold-glow: rgba(245, 196, 81, 0.5);
+  --danger: #e05252;
+  --danger-glow: rgba(224, 82, 82, 0.5);
+  --exit: #4ade80;
+  --exit-glow: rgba(74, 222, 128, 0.5);
+  --door: #60728a;
+  --key: #fbbf24;
+  --hero: #00d2d3;
+  --hero-glow: rgba(0, 210, 211, 0.6);
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(ellipse at 50% -10%, #172437 0%, transparent 55%),
+    radial-gradient(circle at 50% 120%, #0a0e14 0%, transparent 65%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Cinzel", "Segoe UI", serif, sans-serif;
+  overflow-x: hidden;
+}
+
+button, input { font: inherit; color: inherit; }
+
+.dungeon-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 12px;
+}
+
+.app {
+  width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+/* Header & Gothic Glow */
+.site-header {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.gothic-title, .site-header h1 {
+  margin: 0;
+  font-size: clamp(1.3rem, 3.4vw, 2rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow:
+    0 0 10px var(--gold-glow),
+    0 0 25px rgba(245, 196, 81, 0.35),
+    0 0 40px rgba(0, 210, 211, 0.25),
+    0 2px 4px #000;
+  animation: gothicFlicker 6s ease-in-out infinite alternate;
+}
+
+.subheader, .site-header p {
+  margin: 6px 0 0;
+  color: #94a3b8;
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(148, 163, 184, 0.3);
+}
+
+/* Dungeon Stage Layout */
+.dungeon-stage, .stage {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+/* Ornate Viewport Container & Glow */
+.viewport-frame {
+  flex: 0 1 auto;
+  display: flex;
+  justify-content: center;
+}
+
+.viewport-container {
+  position: relative;
+  border-radius: 14px;
+  background: #090c10;
+  border: 3px solid #3c4b62;
+  box-shadow:
+    0 0 0 1px #111620,
+    0 0 0 4px #202836,
+    0 0 0 6px #0d121a,
+    0 20px 50px rgba(0, 0, 0, 0.85),
+    0 0 32px rgba(0, 210, 211, 0.22);
+  overflow: hidden;
+  line-height: 0;
+  animation: dungeonGlowPulse 4s ease-in-out infinite;
+}
+
+/* Stream Image */
+.maze-stream, .maze-canvas {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Retro Scanlines */
+.scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.3) 2px,
+    rgba(0, 0, 0, 0.3) 4px
+  );
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.7);
+  opacity: 0.65;
+}
+
+/* Action HUD */
+.action-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 280px;
+  max-width: 100%;
+}
+
+.hud-panel {
+  background: linear-gradient(180deg, #161c24, var(--panel));
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.hud-heading {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-align: center;
+  border-bottom: 1px solid rgba(245, 196, 81, 0.18);
+  padding-bottom: 6px;
+  text-shadow: 0 0 6px var(--gold-glow);
+}
+
+.quick-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.form-btn {
+  margin: 0;
+  display: inline-block;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  border: 1px solid #333d4d;
+  background: linear-gradient(180deg, #242c38, #141920);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  font-size: 0.78rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #06080a;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover {
+  border-color: var(--hero);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 12px rgba(0, 210, 211, 0.35);
+}
+
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--hero); outline-offset: 2px; }
+
+.btn-gold {
+  color: #1a1202;
+  border-color: #d4a034;
+  background: linear-gradient(180deg, #ffe082, var(--gold) 45%, #b38118);
+}
+
+.btn-gold:hover {
+  box-shadow: 0 0 14px var(--gold-glow);
+  border-color: #fff;
+}
+
+.btn-danger {
+  border-color: #8f2d2d;
+  background: linear-gradient(180deg, #b84343, #6e2020);
+}
+
+.btn-danger:hover {
+  box-shadow: 0 0 14px var(--danger-glow);
+  border-color: #ff9f9f;
+}
+
+/* D-Pad Controls */
+.dpad-wrapper {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.dpad-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.dpad {
+  display: grid;
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 5px;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.dpad .up { grid-area: up; }
+.dpad .down { grid-area: down; }
+.dpad .left { grid-area: left; }
+.dpad .right { grid-area: right; }
+
+.pad {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid #3c4857;
+  background: linear-gradient(180deg, #242c38, #13171e);
+  color: var(--text);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 0 #07090c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  padding: 0;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.pad span { font-size: 0.8rem; }
+.pad small { font-size: 0.58rem; color: var(--text-muted); }
+
+.pad:hover {
+  border-color: var(--hero);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 12px rgba(0, 210, 211, 0.4);
+}
+
+.pad:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.pad:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Legend Panel */
+.legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+.legend-name { color: #cbd5e1; }
+
+.legend-code {
+  font-family: monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  background: #090c10;
+  border: 1px solid #1f2733;
+  padding: 0 4px;
+  border-radius: 3px;
+  margin-left: auto;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.swatch.wall { background: #252a30; border: 1px solid #161a1f; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.15); }
+.swatch.floor { background: #151a20; border: 1px solid #242c38; }
+.swatch.coin { background: var(--gold); box-shadow: 0 0 6px var(--gold-glow); }
+.swatch.key { background: var(--key); box-shadow: 0 0 6px rgba(251, 191, 36, 0.6); }
+.swatch.door { background: var(--door); border: 1px solid #3c4857; }
+.swatch.trap { background: var(--danger); box-shadow: 0 0 6px var(--danger-glow); }
+.swatch.exit { background: var(--exit); box-shadow: 0 0 6px var(--exit-glow); }
+.swatch.hero { background: var(--hero); box-shadow: 0 0 8px var(--hero-glow); }
+
+/* Guidance Banner */
+.guidance-banner {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #141922, #0d1016);
+  border: 1px solid #263346;
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.6), 0 0 15px rgba(0, 210, 211, 0.08);
+  text-align: center;
+}
+
+.guidance-notice {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #a5b4fc;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+}
+
+/* Compatibility Tile & HUD helpers */
+.hud { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px; margin-bottom: 12px; background: linear-gradient(180deg, #161c24, var(--panel)); border: 1px solid var(--panel-border); border-radius: 12px; }
+.hud-stat { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; font-weight: 700; }
+.key-status { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; border: 1px solid currentColor; }
+.key-status.locked { color: var(--danger); background: rgba(224, 82, 82, 0.12); }
+.key-status.acquired { color: var(--gold); background: rgba(245, 196, 81, 0.14); text-shadow: 0 0 8px var(--gold-glow); }
+
+/* Responsive adjustments */
+@media (max-width: 860px) {
+  .dungeon-stage, .stage { flex-direction: column; align-items: center; }
+  .action-hud { width: min(560px, 100%); flex-direction: row; flex-wrap: wrap; }
+  .hud-panel { flex: 1 1 240px; }
+  .viewport-container { max-width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .gothic-title { font-size: 1.15rem; letter-spacing: 0.1em; }
+  .action-hud { flex-direction: column; }
+  .hud-panel { width: 100%; }
+}
+
+.viewport { text-align: center; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+.hud-bar { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.btn-size {
+  border-color: #3b506d;
+  background: linear-gradient(180deg, #1e293b, #0f172a);
+}
+.btn-size:hover {
+  border-color: var(--hero);
+  box-shadow: 0 0 10px rgba(0, 210, 211, 0.3);
+}
+.btn-size.active {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #2e2612, #1c1507);
+  color: var(--gold);
+}
+.seed-badge, .level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: #0d121a;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  font-family: monospace;
+}
+.level-badge {
+  color: var(--exit);
+  border-color: rgba(74, 222, 128, 0.3);
+}
+.seed-badge {
+  color: #94a3b8;
+}
+.legend {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+}
+.hint {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
