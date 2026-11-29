@@ -171,8 +171,8 @@ def test_state_machine_and_reset():
 
     # Test Reset
     engine.reset()
-    assert engine.player_row == engine._game.startRow or engine.player_row == 1
-    assert engine.player_col == engine._game.startCol or engine.player_col == 1
+    assert (engine._game is not None and engine.player_row == engine._game.startRow) or engine.player_row == 1
+    assert (engine._game is not None and engine.player_col == engine._game.startCol) or engine.player_col == 1
     assert engine.moves == 0
     assert engine.coins == 0
     assert not engine.has_key

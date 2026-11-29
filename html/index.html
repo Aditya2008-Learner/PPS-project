@@ -3,56 +3,144 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Console Maze Escape – Zero Reload</title>
+  <title>Console Maze Escape – Deluxe</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/animations.css">
 </head>
 <body>
   <div class="app">
     <header class="site-header">
-      <h1>Console Maze Escape</h1>
-      <p>Direct Keyboard &bull; Live Stream Canvas &bull; Zero JS &bull; Zero Reload</p>
+      <h1 class="gothic-title">Console Maze Escape</h1>
+      <p class="subheader">Direct Keyboard &bull; Procedural Dungeon &bull; Zero Reload</p>
     </header>
-    <div class="viewport">
-      <img class="maze-canvas" src="/stream" width="560" height="620" alt="Dungeon Stream">
-    </div>
-    <div class="hud-bar">
-      <form method="get" action="/action">
-        <button class="btn" type="submit" name="action" value="newgame">New Game</button>
-      </form>
-      <form method="get" action="/action">
-        <input type="hidden" name="action" value="size">
-        <button class="btn btn-size" type="submit" name="size" value="small">Small 15x15</button>
-      </form>
-      <form method="get" action="/action">
-        <input type="hidden" name="action" value="size">
-        <button class="btn btn-size active" type="submit" name="size" value="medium">Medium 21x21</button>
-      </form>
-      <form method="get" action="/action">
-        <input type="hidden" name="action" value="size">
-        <button class="btn btn-size" type="submit" name="size" value="large">Large 31x31</button>
-      </form>
-      <form method="get" action="/action">
-        <button class="btn btn-danger" type="submit" name="action" value="restart">Restart [R]</button>
-      </form>
-      <form method="get" action="/action">
-        <button class="btn" type="submit" name="action" value="pause">Pause [P]</button>
-      </form>
-    </div>
-    <div style="margin-top: 20px;">
-      <div class="legend">
-        <span class="swatch wall"></span><span>Wall (#)</span>
-        <span class="swatch hero"></span><span>Hero (@)</span>
-        <span class="swatch coin"></span><span>Coin ($)</span>
-        <span class="swatch key"></span><span>Key (K)</span>
-        <span class="swatch door"></span><span>Door (D)</span>
-        <span class="swatch trap"></span><span>Trap (X)</span>
-        <span class="swatch exit"></span><span>Exit (E)</span>
+    <div class="dungeon-stage">
+      <div class="viewport-frame">
+        <div class="viewport-container">
+          <div class="scanlines"></div>
+          <img id="maze-canvas" class="maze-canvas" src="/frame" width="560" height="620" alt="Dungeon Viewport">
+        </div>
       </div>
-      <p class="hint" style="text-align: center; margin-top: 10px;">
-        WASD / Arrows to move &bull; N: New Procedural Maze &bull; 1/2/3: Size (15x15 / 21x21 / 31x31) &bull; P: Pause &bull; R: Reset Current
+      <div class="action-hud">
+        <div class="hud-panel">
+          <h2 class="hud-heading">Game Controls</h2>
+          <div class="hud-bar">
+            <form method="get" action="/action">
+              <button class="btn btn-gold" type="submit" name="action" value="newgame">New Game [N]</button>
+            </form>
+            <form method="get" action="/action">
+              <input type="hidden" name="action" value="size">
+              <button class="btn btn-size" type="submit" name="size" value="small">Small (15x15) [1]</button>
+            </form>
+            <form method="get" action="/action">
+              <input type="hidden" name="action" value="size">
+              <button class="btn btn-size active" type="submit" name="size" value="medium">Medium (21x21) [2]</button>
+            </form>
+            <form method="get" action="/action">
+              <input type="hidden" name="action" value="size">
+              <button class="btn btn-size" type="submit" name="size" value="large">Large (31x31) [3]</button>
+            </form>
+            <form method="get" action="/action">
+              <button class="btn btn-danger" type="submit" name="action" value="restart">Restart [R]</button>
+            </form>
+            <form method="get" action="/action">
+              <button class="btn" type="submit" name="action" value="pause">Pause [P]</button>
+            </form>
+          </div>
+          <div class="dpad-wrapper">
+            <div class="dpad-title">Directional Pad</div>
+            <div class="dpad">
+              <button class="pad up" type="button" data-dir="up"><span>&uarr;</span><small>W</small></button>
+              <button class="pad left" type="button" data-dir="left"><span>&larr;</span><small>A</small></button>
+              <button class="pad right" type="button" data-dir="right"><span>&rarr;</span><small>D</small></button>
+              <button class="pad down" type="button" data-dir="down"><span>&darr;</span><small>S</small></button>
+            </div>
+          </div>
+        </div>
+        <div class="hud-panel">
+          <h2 class="hud-heading">Dungeon Legend</h2>
+          <div class="legend-grid">
+            <div class="legend-row"><span class="swatch wall"></span><span class="legend-name">Wall</span><span class="legend-code">#</span></div>
+            <div class="legend-row"><span class="swatch hero"></span><span class="legend-name">Hero</span><span class="legend-code">@</span></div>
+            <div class="legend-row"><span class="swatch coin"></span><span class="legend-name">Coin</span><span class="legend-code">$</span></div>
+            <div class="legend-row"><span class="swatch key"></span><span class="legend-name">Key</span><span class="legend-code">K</span></div>
+            <div class="legend-row"><span class="swatch door"></span><span class="legend-name">Locked Door</span><span class="legend-code">D</span></div>
+            <div class="legend-row"><span class="swatch trap"></span><span class="legend-name">Pitfall Trap</span><span class="legend-code">X</span></div>
+            <div class="legend-row"><span class="swatch exit"></span><span class="legend-name">Exit Portal</span><span class="legend-code">E</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="guidance-banner">
+      <p class="guidance-notice">
+        <strong>Direct Controls:</strong> WASD or Arrow Keys to move &bull; N: New Maze &bull; 1/2/3: Size &bull; P: Pause &bull; R: Reset
       </p>
     </div>
   </div>
+  <script>
+    (function() {
+      const canvas = document.getElementById("maze-canvas");
+      let active = true;
+      function refresh() {
+        if (!canvas) return;
+        canvas.src = "/frame?t=" + Date.now();
+      }
+      function act(url) {
+        fetch(url, { credentials: 'same-origin' })
+          .then(function() { refresh(); })
+          .catch(function() { refresh(); });
+      }
+      document.addEventListener("submit", function(e) {
+        const form = e.target;
+        if (form.action && form.action.indexOf("/action") !== -1) {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const params = new URLSearchParams(fd);
+          if (e.submitter && e.submitter.name) {
+            params.set(e.submitter.name, e.submitter.value);
+          }
+          act("/action?" + params.toString());
+        }
+      });
+      document.addEventListener("click", function(e) {
+        const btn = e.target.closest("button[data-dir]");
+        if (btn) {
+          e.preventDefault();
+          act("/action?action=move&dir=" + btn.getAttribute("data-dir"));
+        }
+      });
+      window.addEventListener("keydown", function(e) {
+        const k = e.key.toLowerCase();
+        const map = {
+          "w": "up", "arrowup": "up",
+          "s": "down", "arrowdown": "down",
+          "a": "left", "arrowleft": "left",
+          "d": "right", "arrowright": "right"
+        };
+        if (map[k]) {
+          e.preventDefault();
+          act("/action?action=move&dir=" + map[k]);
+        } else if (k === "n") {
+          e.preventDefault();
+          act("/action?action=newgame");
+        } else if (k === "p") {
+          e.preventDefault();
+          act("/action?action=pause");
+        } else if (k === "r") {
+          e.preventDefault();
+          act("/action?action=restart");
+        } else if (k === "1") {
+          e.preventDefault();
+          act("/action?action=size&size=small");
+        } else if (k === "2") {
+          e.preventDefault();
+          act("/action?action=size&size=medium");
+        } else if (k === "3") {
+          e.preventDefault();
+          act("/action?action=size&size=large");
+        }
+      });
+      refresh();
+    })();
+  </script>
 </body>
 </html>

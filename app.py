@@ -1,4 +1,5 @@
 import ctypes
+import json
 import os
 import sys
 import threading
@@ -196,11 +197,13 @@ HTML_PAGE = None
 def get_html_page():
     global HTML_PAGE
     if HTML_PAGE is None:
-        idx_file = os.path.join(BASE_DIR, "html", "index.html")
-        if os.path.exists(idx_file):
-            with open(idx_file, "r", encoding="utf-8") as f: HTML_PAGE = f.read()
+        pub = os.path.join(BASE_DIR, "public", "index.html")
+        idx = os.path.join(BASE_DIR, "html", "index.html")
+        target = pub if os.path.exists(pub) else idx
+        if os.path.exists(target):
+            with open(target, "r", encoding="utf-8") as f: HTML_PAGE = f.read()
         else:
-            HTML_PAGE = '<!DOCTYPE html><html><head><title>Maze</title></head><body><img src="/stream"></body></html>'
+            HTML_PAGE = '<!DOCTYPE html><html><head><title>Maze</title></head><body><img src="/frame"></body></html>'
     return HTML_PAGE
 
 class MazeHTTPServer(ThreadingHTTPServer):
@@ -236,11 +239,30 @@ class GameStreamHandler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
             self.close_connection = True
 
+    def _get_engine(self):
+        cookie_header = self.headers.get("Cookie", "")
+        if "game_state=" in cookie_header:
+            try:
+                for item in cookie_header.split(";"):
+                    item = item.strip()
+                    if item.startswith("game_state="):
+                        val = item[len("game_state="):]
+                        eng = GameEngine()
+                        if eng.deserialize(val):
+                            return eng
+            except Exception:
+                pass
+        return engine
+
+    def do_POST(self):
+        return self.do_GET()
+
     def do_HEAD(self):
         self.close_connection = True
         p = urlparse(self.path).path
         if p in ("/css/style.css", "/css/animations.css"):
-            fp = os.path.join(BASE_DIR, p.lstrip("/"))
+            rel = p.lstrip("/")
+            fp = os.path.join(BASE_DIR, "public", rel) if os.path.exists(os.path.join(BASE_DIR, "public", rel)) else os.path.join(BASE_DIR, rel)
             if os.path.exists(fp):
                 with open(fp, "rb") as f: self._send(200, "text/css; charset=utf-8", f.read(), True)
             else: self._send(404, "text/plain", b"Not Found", True)
@@ -254,10 +276,22 @@ class GameStreamHandler(BaseHTTPRequestHandler):
         if p in ("/", "/index.html", "/html/index.html"):
             self._send(200, "text/html; charset=utf-8", get_html_page().encode("utf-8"))
         elif p in ("/css/style.css", "/css/animations.css"):
-            fp = os.path.join(BASE_DIR, p.lstrip("/"))
+            rel = p.lstrip("/")
+            fp = os.path.join(BASE_DIR, "public", rel) if os.path.exists(os.path.join(BASE_DIR, "public", rel)) else os.path.join(BASE_DIR, rel)
             if os.path.exists(fp):
                 with open(fp, "rb") as f: self._send(200, "text/css; charset=utf-8", f.read())
             else: self._send(404, "text/plain", b"Not Found")
+        elif p in ("/frame", "/api/frame"):
+            eng = self._get_engine()
+            snap = eng.get_snapshot()
+            snap["version"] = eng.moves
+            snap["level"] = getattr(eng, "_level", current_level)
+            frame = render_frame(snap, 0)
+            self._send(200, "image/png", frame)
+        elif p in ("/state", "/api/state"):
+            eng = self._get_engine()
+            snap = eng.get_snapshot()
+            self._send(200, "application/json", json.dumps(snap).encode("utf-8"))
         elif p == "/stream":
             try:
                 self.send_response(200)
@@ -288,35 +322,43 @@ class GameStreamHandler(BaseHTTPRequestHandler):
                 pass
             finally:
                 self.close_connection = True
-        elif p == "/action":
+        elif p in ("/action", "/api/action"):
             global current_size
             qs = parse_qs(urlparse(self.path).query)
             act, d, size, seed = qs.get("action", [""])[0], qs.get("dir", [""])[0], qs.get("size", [""])[0], qs.get("seed", [""])[0]
+            eng = self._get_engine()
             with state_lock:
                 if act == "newgame" or (act == "start" and size):
                     if size in SIZE_CONFIG: current_size = size
                     s = int(seed) if seed.isdigit() else (int(seed, 16) if seed.lower().startswith("0x") else None)
-                    start_new_game(current_size, s)
+                    cfg = SIZE_CONFIG[current_size]
+                    res = maze_generator.generate(rows=cfg["rows"], cols=cfg["cols"], seed=s)
+                    eng.load_maze(cfg["rows"], cfg["cols"], res["grid_str"], res["start"][0], res["start"][1])
+                    if eng is engine: start_new_game(current_size, s)
                 elif act == "size" or size:
                     if size in SIZE_CONFIG:
                         current_size = size
-                        start_new_game(current_size, None)
-                    elif act == "size": start_new_game(current_size, None)
+                        cfg = SIZE_CONFIG[current_size]
+                        res = maze_generator.generate(rows=cfg["rows"], cols=cfg["cols"], seed=None)
+                        eng.load_maze(cfg["rows"], cfg["cols"], res["grid_str"], res["start"][0], res["start"][1])
+                        if eng is engine: start_new_game(current_size, None)
                 elif act == "pause":
-                    if engine.state == STATE_PLAYING: engine.pause()
-                    elif engine.state == STATE_PAUSED: engine.resume()
-                    notify_state_change()
+                    if eng.state == STATE_PLAYING: eng.pause()
+                    elif eng.state == STATE_PAUSED: eng.resume()
+                    if eng is engine: notify_state_change()
                 elif act in ("restart", "reset"):
-                    engine.reset()
-                    notify_state_change()
+                    eng.reset()
+                    if eng is engine: notify_state_change()
                 elif act == "move":
                     dm = {"up": DIR_UP, "down": DIR_DOWN, "left": DIR_LEFT, "right": DIR_RIGHT}
                     if d in dm:
-                        engine.move(dm[d])
-                        notify_state_change()
+                        eng.move(dm[d])
+                        if eng is engine: notify_state_change()
+            new_state = eng.serialize()
             try:
                 self.send_response(204)
                 self.send_header("Cache-Control", "no-store")
+                self.send_header("Set-Cookie", f"game_state={new_state}; Path=/; SameSite=Lax; Max-Age=86400")
                 self.send_header("Connection", "close")
                 self.end_headers()
                 self.close_connection = True

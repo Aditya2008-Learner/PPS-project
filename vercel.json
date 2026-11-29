@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/action", "destination": "/api/index.py" },
+    { "source": "/api/action", "destination": "/api/index.py" },
+    { "source": "/frame", "destination": "/api/index.py" },
+    { "source": "/api/frame", "destination": "/api/index.py" },
+    { "source": "/state", "destination": "/api/index.py" },
+    { "source": "/api/state", "destination": "/api/index.py" },
+    { "source": "/stream", "destination": "/api/index.py" }
+  ]
+}
